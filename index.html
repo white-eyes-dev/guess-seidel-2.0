@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CalcuLab – Calculus Calculator</title>
+<meta name="claude:search" content="A calculus calculator website. Enter a function to find derivatives, indefinite and definite integrals, and limits, with a live graph, plus an online Gauss-Seidel iterative solver for linear systems with an iteration table, and a built-in how-to guide. Dark mathematical blackboard look with floating symbols. Similar to Wolfram Alpha or Symbolab.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sym"></div>
+<header>
+  <div class="logo"><i>∫</i><div><h1>CalcuLab</h1><small>Calculus Calculator · derivatives · integrals · limits · Gauss-Seidel</small></div></div>
+  <button id="helpBtn" title="How to use" aria-label="How to use this calculator">?</button>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-m="diff">d/dx Derivative</button>
+      <button class="tab" data-m="int">∫ Integral</button>
+      <button class="tab" data-m="defint">∫ₐᵇ Definite</button>
+      <button class="tab" data-m="lim">lim Limit</button>
+      <button class="tab" data-m="gs">Gauss–Seidel</button>
+    </div>
+    <div id="calcBox">
+    <label id="lf">f(x) =</label>
+    <input type="text" id="f" value="x^3*sin(x)" autocomplete="off" spellcheck="false">
+    <div class="keys" id="keys"></div>
+    <div class="row" id="extra"></div>
+    </div>
+    <div id="gsBox" style="display:none"></div>
+    <button id="go">Calculate</button>
+  </section>
+  <section class="card" id="out" style="display:none">
+    <h3 id="otitle">Result</h3><div class="res" id="res"></div><div class="note" id="note"></div>
+  </section>
+  <section class="card" id="gcard" style="display:none">
+    <canvas id="cv" width="900" height="320"></canvas>
+    <div class="legend"><b>━ f(x)</b> &nbsp; <u>━ result curve</u> &nbsp; (shaded = definite integral area)</div>
+  </section>
+  <section class="card" id="gsCard" style="display:none"><h3 style="margin:0 0 10px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:1px">Iteration table</h3><div style="overflow-x:auto"><table class="gt" id="gsT"></table></div></section>
+</main>
+<footer>Tip: press <b>Enter</b> to calculate · click the <b>?</b> icon for the full guide</footer>
+
+<div id="modal"><div id="box">
+  <button id="close">✕</button>
+  <h2>How to use CalcuLab</h2><div style="color:#93a3d1">Four steps and you have your answer.</div>
+  <h4>Steps</h4>
+  <ol>
+    <li>Pick a mode: <b>Derivative</b>, <b>Integral</b>, <b>Definite</b> or <b>Limit</b>.</li>
+    <li>Type your function of <code>x</code> (or tap the quick buttons).</li>
+    <li>Fill the extra boxes (order, bounds, or the limit point).</li>
+    <li>Press <b>Calculate</b> – the answer and graph appear below.</li>
+  </ol>
+  <h4>How to type</h4>
+  <table>
+    <tr><td><code>x^2</code></td><td>x squared</td></tr>
+    <tr><td><code>2*x</code> or <code>2x</code></td><td>multiplication</td></tr>
+    <tr><td><code>sin(x) cos(x) tan(x)</code></td><td>trigonometry (radians)</td></tr>
+    <tr><td><code>ln(x)</code></td><td>natural log</td></tr>
+    <tr><td><code>e^x</code></td><td>exponential</td></tr>
+    <tr><td><code>sqrt(x)</code>, <code>abs(x)</code></td><td>square root, absolute value</td></tr>
+    <tr><td><code>pi</code>, <code>inf</code>, <code>-inf</code></td><td>π and infinity (limits)</td></tr>
+  </table>
+  <h4>Modes explained</h4>
+  <ul>
+    <li><b>Derivative:</b> slope of f(x). Choose order 2 for f″(x), etc.</li>
+    <li><b>Integral:</b> antiderivative, shown with + C.</li>
+    <li><b>Definite:</b> area between bounds a and b (numeric, very accurate).</li>
+    <li><b>Limit:</b> value f(x) approaches as x → a, checked from both sides.</li>
+  </ul>
+  <h4>Gauss–Seidel solver</h4>
+  <ol>
+    <li>Open the <b>Gauss–Seidel</b> tab and choose the number of variables (2–6).</li>
+    <li>Enter the coefficients of each equation in a row of <b>A</b>, and the right-hand side in the green <b>b</b> column (fractions like <code>1/2</code> work).</li>
+    <li>Optionally set an initial guess (e.g. <code>0,0,0</code>), the tolerance and the maximum iterations.</li>
+    <li>Press <b>Solve</b> to see the solution and every iteration. Use <b>Load example</b> to try a ready-made system.</li>
+  </ol>
+  <div style="color:#93a3d1;margin-top:6px;font-size:14px">Tip: the method converges best when the matrix is diagonally dominant. The calculator warns you if it is not.</div>
+  <h4>Try an example (click)</h4>
+  <span class="ex" data-m="diff" data-f="x^2*e^x">d/dx x²eˣ</span>
+  <span class="ex" data-m="int" data-f="x*cos(x)">∫ x cos x dx</span>
+  <span class="ex" data-m="defint" data-f="x^2" data-a="0" data-b="3">∫₀³ x² dx</span>
+  <span class="ex" data-m="lim" data-f="sin(x)/x" data-a="0">lim sin x / x</span>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/nerdamer.core.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/Algebra.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nerdamer/1.1.13/Calculus.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
